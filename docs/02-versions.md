@@ -1,10 +1,10 @@
 # 02 ｜ Windows 用の配布物
 
-[作業順](../README.md) ・ [導入手順](03-install.md)
+[作業チェックリスト](../README.md) ・ [導入手順](03-install.md)
 
 ## 導入に使う版 ｜ 2026-12-23 確認
 
-Windows 11 x64 に直接導入する。インストール後の実際の版は台帳に記録する。[KonomiTV の番組検索と予約](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/Readme.md) は EDCB が前提。セットアップ中は追加ダウンロードがある。
+Windows 11 x64 に直接導入する。インストール後の実際の版は手元の `local/site.md` に記録する。[KonomiTV の番組検索と予約](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/Readme.md) は EDCB が前提。セットアップ中は追加ダウンロードがある。
 
 | 配布元 | ファイル | 用途 |
 |---|---|---|
