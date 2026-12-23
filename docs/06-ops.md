@@ -8,18 +8,19 @@
 
 | 症状 | 試す順番 | 戻って確認 |
 |---|---|---|
-| デバイスが見えない、警告あり | [PLEX FAQ](https://plex-net.co.jp/tuner-faq/) → 電源断 → PCIe の装着とスロット有効状態、内蔵ブリッジの認識 → ハードウェア ID と INF → 以前の版。無関係な USB を消さない | A1 |
+| 受信機が 0 件・1 件、または警告あり | [PLEX FAQ](https://plex-net.co.jp/tuner-faq/) → 電源断 → PCIe の装着とスロット有効状態、内蔵ブリッジの認識 → ハードウェア ID と INF を両方で確認。1 件なら地上 4・衛星 4 の試験に進まない | A1 |
+| BonDriver を開けない | 64bit 版と [手順 4 の 9 ファイル](03-install.md) → 他のアプリの占有 → 手元で調べる間だけ対象 ini の `DisplayErrorMessage=1`。原因を記録し、無人運用前に `0` に戻す | A2 |
 | 全局が 0、地デジだけ 0 | 既存 TV の同じ線で確認 → 分配を外した直結 → 地上入力・T → 方式 → スキャン。別機種のチャンネル定義を混ぜない | A0、A2 |
 | TV を切ると衛星だけ落ちる | 管理設備か個別アンテナか確認 → 電源供給元と通電端子 → 分波器の BS/CS 出力・S → 対象局の契約。共聴設備へ勝手に給電しない | A2 |
 | 局はあるが映像が出ない | 同じ局の受信条件、正規の視聴可否、対応機器と映像・音声の状態を確認。利用できない入力はエンコーダー変更だけでは直らない | R1 |
 | 別局を開いた瞬間だけ Drop | 単独と追加選局で増分を比較 → [px4_drv の v0.7.2 修正](https://github.com/tsukumijima/px4_drv/blob/v0.7.2/README.md) と実配布版を確認 → アイドル後も再試験 | C1 |
 | 継続的な Drop | 直結と分配、単独と同時を比較 → USB 競合、受信の強弱、ディスク応答、電源、温度。信号の表示値は異なるドライバー間で単純比較しない | R1、C1 |
-| 番組表が空・時刻が違う | Windows の日本時刻 → スキャン結果 → EPG 取得対象・使用チューナー・取得の抑制条件 → 手動取得 → EpgTimer に先に表示されるか確認 | R2、K1 |
+| 番組表が空・時刻が違う | Windows の日本時刻 → スキャン結果 → チューナー数変更後のサービス再起動 → EPG 取得対象・使用チューナー・取得の抑制条件 → 手動取得 → EpgTimer に先に表示されるか確認 | R2、K1 |
 | 自動予約が 0 件・多すぎる | EPG 再読み込み → 手動検索と一致するか → 局、タイトル限定、除外語、日付、同名録画済み、無効化、優先順位。条件と生成済み予約を別々に確認 | R3 |
-| 画面を閉じると録れない | EpgTimer Service の登録・自動開始 → 実行主体と録画先・設定への権限 → ドライブ文字・空き → スリープと再起動履歴 | B1 |
+| 画面を閉じると録れない | [手順 7](03-install.md) のサービス名と起動状態 → 実行主体と録画先・設定への権限 → ドライブ文字・空き → スリープと再起動履歴 | B1 |
 | チューナー不足 | 同じ時間帯の予約とマージン、EPG、別の視聴アプリ、T/S の割当を見る。録画優先でライブが終了することがある | C1 |
 | 番組表は出るがライブだけ失敗 | 視聴 BonDriver → SrvPipe 表示 → 空き → 通常再生できる入力 → GPU ドライバー。FFmpeg の低画質で比較 | K1 |
-| TS はあるが一覧に出ない | 録画完了と実尺 60 秒以上 → 録画参照先、除外パス、実行ユーザー → `AnalysisFailed` → TS の番組情報。原本を消さない | R1、K1 |
+| TS はあるが一覧に出ない | 録画完了と実尺 60 秒以上 → `config.yaml` の `video.recorded_folders`、除外パス、実行ユーザー → `AnalysisFailed` → TS の番組情報。原本を消さない | R1、K1 |
 | 特定の録画だけ先頭が再生できない | 原本を保存し、別の許可されたプレーヤーと途中シークで比較。[冒頭の再生に関する報告](https://github.com/tsukumijima/KonomiTV/pull/327) と照合。未採用の修正を本番へ直接入れない | K1 |
 | 起動直後に 502 | EDCB 起動 → 数分遅れる KonomiTV の状態 → ログ → 実ポートの順で確認。更新失敗と遅延起動を区別 | K1、B1 |
 | TLS・DNS エラー | HTTPS のホスト名、実ポート、時計、名前解決、Akebi の外向き接続を確認。DNS のプライベート IP 応答制限も確認し、全体の保護は解除しない | N1 |
@@ -30,7 +31,7 @@
 
 EDCB の **録画済み一覧** と該当 TS の `.err` を見る。Drop はパケットの欠落、Scramble はスクランブルされたパケットの数。全サービスの集計と視聴対象の値を分けて読む。
 
-サービス名とログの場所は実機に合わせる。ログは PC 内で読み、支援者にはエラーの種類、時刻、空き容量、Drop の増分を伝える。
+`State` が `Stopped` の場合は `services.msc` で対象のサービスを開き、ログオン名を確認する。開始できない場合は下記のイベントの時刻と ID を照合する。ログオン失敗ならサービス用のアカウント、アクセス拒否なら該当フォルダーの権限を確認する。ログは PC 内で読み、支援者にはエラーの種類、時刻、空き容量、Drop の増分を伝える。
 
 ```powershell
 Get-Date
@@ -50,19 +51,19 @@ tailscale netcheck
 
 `tcp://edcb-namedpipe/` が失敗したら同じ Windows 上か、EpgTimerSrv が稼働中か、実行主体と権限を確認する。サービスの起動に失敗していれば先に直す。**SrvPipe はライブ用**で、制御用パイプの代わりにはならない。
 
-既存利用者がいない同居環境で TCP 制御を比較する場合は、外部から 4510 が通らないことを先に確認する。EpgTimerSrv の **ネットワーク接続を許可する（EpgTimerNW 用）** を有効にし、IPv4 用に同設定の IPv6 をオフ、アクセス制御は `+127.0.0.1/32` のみにする。実際のポートが 4510 なら `tcp://127.0.0.1:4510/` で接続を確認する。OS 全体の IPv6 を切らない。採用しなければ元に戻して再試験する。[公式の接続方法](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/Readme.md#バックエンドの設定)
+[公式の接続設定](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/Readme.md#バックエンドの設定) と `config.yaml` の `general.backend`（`EDCB`）、`general.edcb_url`（`tcp://edcb-namedpipe/`）を照合する。外部からの TCP 4510 は開けない。
 
 ### Tailscale の経路だけを切り分ける
 
 許可された端末から `tailscale ping 100.74.78.2` と `tailscale status` を確認する。例の IP は実機に置き換える。`direct` は直接接続、`relay` や DERP は中継。中継でも再生できる場合がある。ping が通っても HTTPS が許可されたとは限らない。Windows なら `Resolve-DnsName 100-74-78-2.local.konomi.tv` と `Test-NetConnection 100.74.78.2 -Port 7000` を分けて試す。[CLI](https://tailscale.com/docs/reference/tailscale-cli)・[接続の種類](https://tailscale.com/docs/reference/connection-types)
 
-## 更新前に退避する
+## 初回の引き渡しと更新前に設定を退避する
 
 1. 現在の版、予約と自動予約の件数、次の予約、保存先、受信規則、Tailscale の許可範囲を控える。退避中は新規予約を休む。
 2. 録画・番組表取得・再生が終わり、本人と決めた停止時間になったら KonomiTV、EpgTimer 画面、EpgTimer Service の順に止める。
 3. 本人の別媒体に EDCB 一式（ini、BonDriver、実際の設定フォルダーを含む）、KonomiTV の `config.yaml` と `server\data` 全体、使用版の配布物をコピーする。録画ファイルのバックアップは別に取る。
 4. 別フォルダーに読み戻し、ファイル数とハッシュを元と比較する。例は `Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\DTV\KonomiTV\config.yaml'`。退避先と日付を記す。
-5. [更新時の注意](https://github.com/tsukumijima/KonomiTV/releases/tag/v0.14.1) を読み、変更後は EDCB、KonomiTV の順に起動する。予約の件数を照合し、R2・K1・N1〜N3・B1 を試す。
+5. 初回は退避後すぐに EpgTimer Service、KonomiTV Service の順に開始する。更新時は [リリースの注意事項](https://github.com/tsukumijima/KonomiTV/releases/tag/v0.14.1) を読んで更新し、同じ順に開始する。予約の件数を照合し、R2・K1・N1〜N3・B1 を試す。
 
 ## 失敗したら戻す
 

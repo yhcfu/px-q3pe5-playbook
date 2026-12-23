@@ -4,14 +4,14 @@
 
 友人が管理する録画 PC だけを Tailscale で継続共有する。支援端末は自分のアカウントを使う。
 
-**KonomiTV を視聴専用には制限できない。** 同じ HTTPS ポートで [予約変更](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/server/app/routers/ReservationsRouter.py#L1023-L1040) と [自動予約の登録](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/server/app/routers/ReservationConditionsRouter.py#L539-L575) もできる。本人が録画一覧の閲覧や予約操作まで認めない場合、または別世帯で視聴できない場合は、[診断結果だけを伝える](06-ops.md)。
+**KonomiTV のポートを許可すると、視聴以外の操作も届く。** v0.14.1 には同じポートに [録画 TS のダウンロード](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/server/app/routers/VideosRouter.py#L695-L721)、[予約の取り消し](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/server/app/routers/ReservationsRouter.py#L1369-L1387)、[自動予約の登録](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/server/app/routers/ReservationConditionsRouter.py#L539-L575) がある。本人がこの範囲を認めない場合や、別世帯での利用条件を満たせない場合は共有せず、[診断結果だけを伝える](06-ops.md)。
 
 ## 1　KonomiTV の導入前に本人を接続する
 
 1. 本人のアカウントで録画 PC とスマホに Tailscale を入れる。Windows のトレイで [Preferences → Run unattended](https://tailscale.com/docs/how-to/run-unattended) を有効にする。
 2. PC の `tailscale ip -4` と管理画面の IPv4 を照合する。`tailscale status` で端末を特定し、[鍵の期限](https://tailscale.com/docs/features/access-control/key-expiry) を控える。
-3. 録画 PC への既存の共有、全許可の規則、ルーター転送、UPnP、IPv6 側の公開を調べる。この用途でポート転送や Funnel は使わない。
-4. [導入手順 5](03-install.md) に戻る。支援者への共有は本人の接続試験が通ってから行う。
+3. 本人の PC とスマホの Tailscale IPv4 をそれぞれ控える。ルーターのポート転送、UPnP、IPv6 経由の公開がないことを確認する。この用途でポート転送や Funnel は使わない。
+4. [導入手順 9](03-install.md) に戻る。支援者への共有は本人の接続試験が通ってから行う。
 
 ## 2　Windows で接続元を限定する
 
@@ -36,6 +36,8 @@ Get-NetTCPConnection -State Listen | Sort-Object LocalPort |
 | スコープのローカル IP | 録画 PC の Tailscale IPv4 |
 | スコープのリモート IP | 本人のスマホの Tailscale IPv4。支援端末は手順 4 で追加 |
 
+変更後は同じコマンドで TCP ポートと両方の IP を読み戻し、[導入手順 10](03-install.md) で本人のアカウントを作る。
+
 別の規則で同じポートやアプリが全許可になっていると制限できない。[明示的な拒否も優先される](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules)。宅内でも Tailscale で開き、未登録端末からの接続は [N2](05-check.md) で試す。
 
 ## 3　スマホで開く
@@ -46,11 +48,11 @@ Get-NetTCPConnection -State Listen | Sort-Object LocalPort |
 
 ## 4　支援端末を常時接続できるようにする
 
-招待前に既存の ACL、グループ、`autogroup:shared` を見る。支援者に管理ポートなどを許す規則が残る間は招待しない。
+Tailscale の許可は足し合わせで効く。招待の前に **Access controls** で録画 PC 向けの ACL と grants を確認する。`*`、グループ、`autogroup:shared` から管理ポートまで開く規則があれば先に範囲を絞る。ほかの機器の通信を損なう場合は共有を保留する。
 
-1. 友人が **Machines → 録画 PC → Share** で 1 回限りの招待を作る。出口ノードは許可しない。[共有の要件](https://tailscale.com/docs/features/sharing) に従い、双方の Owner、Admin、IT admin のいずれかが操作する。
+1. 友人がタグのない録画 PC を **Machines → 録画 PC → Share** から 1 回限りの招待で共有する。出口ノードは許可しない。[共有の要件](https://tailscale.com/docs/features/sharing) に従い、双方の Owner、Admin、IT admin のいずれかが操作する。
 2. 支援者は自分のアカウントで受諾する。友人が受諾者名を確認する。招待 URL は保存しない。
-3. 既存のポリシーを控える。下の例のメール、友人側の PC の IP、ポートを置き換えて [grants](https://tailscale.com/docs/reference/syntax/grants) とテストを既存の設定に加える。全体を上書きしない。
+3. 既存のポリシーを控える。下の例のメール、友人側の PC の IP、ポートを置き換えて [grants](https://tailscale.com/docs/reference/syntax/grants) とテストを組み込む。全体を上書きしない。ポートが 7000 以外なら 7000 を実ポート、7010 を実ポートに 10 を足した値に置き換える。
 
 ```json
 {
@@ -69,14 +71,20 @@ Get-NetTCPConnection -State Listen | Sort-Object LocalPort |
 }
 ```
 
-
 `deny` は [テスト](https://tailscale.com/docs/reference/syntax/policy-file) の期待値。拒否規則としては働かない。テストが通ってから Windows 側で許可する。
 
 ### 支援端末を登録する
 
 1. マシン共有はユーザー単位。Windows の受信規則に支援端末の Tailscale IPv4 だけを追加する。端末ごとの送信元を区別できない場合は許可しない。
 2. 支援者側の `tailscale status` で見える録画 PC の IP を使い、手順 3 と同じ形式で開く。アドレス競合時は友人側と異なる場合がある。受け手のポリシーも適用される。
-3. [N3・B1](05-check.md) で再招待なしの接続と未登録端末の拒否を試す。合格後は共有を残す。KonomiTV から Windows 自体を遠隔操作することはできない。
+3. 支援端末で再生中に、録画 PC の PowerShell で下記を実行する。`RemoteAddress` が許可した端末のアドレスと一致することを確認する。例の 7000 は実ポートに合わせる。
+
+```powershell
+Get-NetTCPConnection -LocalPort 7000 -State Established |
+    Select-Object LocalAddress, RemoteAddress
+```
+
+4. [N3・B1](05-check.md) で再招待なしの接続と未登録端末の拒否を試す。意図しない端末で開けたら下の手順で取り消す。合格後は共有を残す。KonomiTV から Windows 自体を遠隔操作することはできない。
 
 ## 紛失・共有終了時
 

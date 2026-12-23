@@ -8,12 +8,12 @@ Windows 11 x64 に直接導入する。インストール後の実際の版は�
 
 | 配布元 | ファイル | 用途 |
 |---|---|---|
-| [WinUSB](https://github.com/tsukumijima/DTV-Builds/blob/08f8209f4ce101acc4f1cbe24c17fa45508676e1/px4_drv_winusb_Build.txt) | `px4_drv_winusb-261207.zip` | BonDriver_PX4 同梱。[証明書の注意](03-install.md) を先に読む |
-| [EDCB](https://github.com/tsukumijima/DTV-Builds/blob/08f8209f4ce101acc4f1cbe24c17fa45508676e1/EDCB_Build.txt) | `EDCB-261128.zip` | tkntrec 版の `EDCB_64bit` を使う |
+| [WinUSB](https://github.com/tsukumijima/DTV-Builds/blob/08f8209f4ce101acc4f1cbe24c17fa45508676e1/px4_drv_winusb_Build.txt) | [`px4_drv_winusb-261207.zip`](https://github.com/tsukumijima/DTV-Builds/raw/08f8209f4ce101acc4f1cbe24c17fa45508676e1/px4_drv_winusb-261207.zip) | BonDriver_PX4 同梱。[証明書の注意](03-install.md) を先に読む |
+| [EDCB](https://github.com/tsukumijima/DTV-Builds/blob/08f8209f4ce101acc4f1cbe24c17fa45508676e1/EDCB_Build.txt) | [`EDCB-261128.zip`](https://github.com/tsukumijima/DTV-Builds/raw/08f8209f4ce101acc4f1cbe24c17fa45508676e1/EDCB-261128.zip) | tkntrec 版の `EDCB_64bit` を使う |
 | [KonomiTV β v0.14.1](https://github.com/tsukumijima/KonomiTV/releases/tag/v0.14.1) | `KonomiTV-Installer.exe` | 視聴と録画予約 |
 | [Tailscale Windows stable](https://pkgs.tailscale.com/stable/#windows) | `tailscale-setup-full-1.106.6.exe` | 宅外接続。サインインには回線が必要 |
 
-[px4_drv v0.7.2](https://github.com/tsukumijima/px4_drv/blob/v0.7.2/README.md) は地デジ同時選局時の乱れを修正した。実機と契約で使える組み合わせを [購入前に確認](01-visit.md) する。
+[px4_drv v0.7.2](https://github.com/tsukumijima/px4_drv/blob/v0.7.2/README.md) は地デジ同時選局時の乱れを修正した。この構成では WinUSB と同梱の BonDriver を使う。PLEX の公式 ZIP は機器の説明書を参照するための控えで、BDA ドライバーの導入は不要。
 
 ## ファイルの照合
 
