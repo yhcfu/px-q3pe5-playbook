@@ -1,0 +1,27 @@
+# 実機の記録とインストーラーは端末内で管理する
+/local/
+/downloads/
+/backups/
+.env*
+*.log
+*.ini
+*.yaml
+*.yml
+*.db*
+*.pem
+*.key
+*.pfx
+*.cer
+*.ts
+*.m2ts
+*.mp4
+*.zip
+*.7z
+*.exe
+*.dll
+*.msi
+*.evtx
+*.etl
+*.pcap*
+.DS_Store
+Thumbs.db
