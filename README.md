@@ -2,7 +2,7 @@
 
 **現地では [Windows での導入](docs/03-install.md) から。** 既に作業した場合は `local/site.md` の「次にやること」から再開する。
 
-Windows 11 の EDCB で TS を録画し、KonomiTV で視聴・予約する。支援端末には Tailscale で録画 PC だけを継続共有する。共有の前に、本人の同意と放送の利用条件を確認する。
+Windows 11 の 1 台で運用する。EDCB が選局と TS 録画を担当し、KonomiTV から視聴・予約する。宅外では Tailscale を使う。本人の同意と放送の利用条件を確認してから、録画 PC だけを支援端末に継続共有する。
 
 | いつ | 開くページ | 次に進む条件 |
 |---|---|---|
@@ -11,7 +11,7 @@ Windows 11 の EDCB で TS を録画し、KonomiTV で視聴・予約する。�
 | 宅外 | [本人と支援端末の接続](docs/04-remote.md) | 登録端末で開け、未登録端末では開けない |
 | 引き渡し | [試験表](docs/05-check.md) ・ [本人用メモ](templates/owner.md) | 再起動後、サインインせずに予約どおり録れる |
 
-困ったら [症状別の対処](docs/06-ops.md) を開く。[Muse 連携](docs/07-muse.md) は後日の設計案。
+[キーワード録画の登録](docs/07-muse.md) ・ [症状別の対処](docs/06-ops.md)
 
 ## Codex に渡す文
 

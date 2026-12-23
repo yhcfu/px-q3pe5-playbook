@@ -42,7 +42,7 @@ Get-NetTCPConnection -State Listen | Sort-Object LocalPort |
 
 1. インストーラーの **Tailscale** 行の URL を使う。例は PC が `100.74.78.2`、ポートが 7000 なら [この形式](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/Readme.md#httpsaa-bb-cc-ddlocalkonomitv7000-の-url-について) で `https://100-74-78-2.local.konomi.tv:7000/`。`my.local.konomi.tv` は録画 PC 自身用。
 2. Wi-Fi を切る。iOS・iPadOS 17.1 以降は Safari、Android は Chrome で開く。証明書の警告が出たら止めて、URL と時計を見直す。
-3. 低遅延をオフにし、低画質で [N1・N2](05-check.md) を試す。成功した URL をホーム画面に追加する。
+3. 低遅延をオフにし、低画質で [N1・N2](05-check.md) を試す。[ホーム画面に追加](https://github.com/tsukumijima/KonomiTV/blob/v0.14.1/Readme.md) し、アイコンから開き直す。iPhone は Safari の共有メニュー、Android は Chrome の **アプリをインストール** を使う。
 
 ## 4　支援端末を常時接続できるようにする
 
