@@ -146,4 +146,14 @@ Get-CimInstance Win32_Service -Filter "Name='EpgTimer Service'" |
 1. 完了画面で `https://my.local.konomi.tv:7000/` の実ポートと Tailscale 用 URL を控える。標準は 7000。使用中のポートによって変わるため、`C:\DTV\KonomiTV\config.yaml` の `server.port` と照合する。
 2. **[宅外接続の手順 2](04-remote.md) で Windows の受信規則を絞る。** `services.msc` で `KonomiTV Service` が実行中になったら、友人が録画 PC で上のローカル URL を開き、最初のアカウントを作る。最初の登録者が管理者になる。起動しない場合は [サービスとログを確認する](06-ops.md)。
 3. KonomiTV でライブを開き、R1 の録画を途中から再生する。別の番組を予約し、EpgTimer 側の登録を確かめる。続いて同時録画中に別局を視聴する（[K1・K2・C1](05-check.md)）。
-4. [キーワード自動予約の確認](07-muse.md) と [スマホ接続の手順 3](04-remote.md) へ進む。引き渡し前に [B1 の無人再起動試験](05-check.md) を行う。
+4. 下の手順でキーワード自動予約の画面を追加する。続いて [キーワード自動予約の確認](07-muse.md) と [スマホ接続の手順 3](04-remote.md) に進む。引き渡し前に [B1 の無人再起動試験](05-check.md) を行う。
+
+### キーワード自動予約の画面を追加する
+
+**公式版で K1・K2・C1 が通り、録画・視聴がない時間に行う。** サーバーと EDCB はそのまま使う。録画 PC に Node.js や Git を入れる必要はない。
+
+1. KonomiTV の表示が **0.14.1** で、[照合済みの ZIP](02-versions.md) が **v0.14.1-keyword.1** であることを確かめる。別の版なら差し替えを止め、公式画面のまま EpgTimer で自動予約を操作する。
+2. ZIP をインストール先の外に展開する。`VERSION.txt` で版を確認し、`client\dist\index.html` があることを確かめる。
+3. `services.msc` で **KonomiTV Service** だけを停止する。`C:\DTV\KonomiTV\client\dist` をインストール先の外に退避する。例は `C:\DTV\Backup\v0.14.1-official\dist`。退避先は毎回別にする。
+4. 展開した `client\dist` をフォルダーごと `C:\DTV\KonomiTV\client` の直下にコピーする。`client\dist\index.html` と `client\dist\sw.js` を確認する。新旧ファイルを混ぜない。
+5. **KonomiTV Service** を開始する。ブラウザを開き直し、更新通知を適用する。**番組検索 → 自動予約** と **録画予約 → キーワード自動予約** が表示されたら台帳に版、SHA-256、退避先を記す。表示されないときは [06 の切り戻し](06-ops.md) を使う。

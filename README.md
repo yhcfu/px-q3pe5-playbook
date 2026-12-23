@@ -1,6 +1,6 @@
 # PX-Q3PE5 ｜ テレビ視聴と録画
 
-**当日は [03　Windows と EDCB](docs/03-install.md) を開く。** Windows 11 の 1 台で EDCB が選局と TS 録画を担当し、KonomiTV から視聴・予約する。宅外では Tailscale を使う。
+**当日は [03　Windows と EDCB](docs/03-install.md) を開く。** Windows 11 の 1 台で EDCB が選局と TS 録画を担当する。KonomiTV にキーワード自動予約の画面を追加し、スマホから視聴・予約する。宅外では Tailscale を使う。
 
 | 作業 | 手順 | 完了の目印 |
 |---|---|---|
@@ -10,7 +10,7 @@
 | 宅外 | [スマホと支援端末](docs/04-remote.md) | 登録端末で開け、未登録端末では開けない |
 | 引き渡し | [試験表](docs/05-check.md) ・ [本人用メモ](templates/owner.md) | 再起動後、Windows にサインインせずに録れる |
 
-[症状別の対処とバックアップ](docs/06-ops.md) ・ [現地台帳と構成図](templates/site.md)
+[更新・切り戻しと症状別の対処](docs/06-ops.md) ・ [現地台帳と構成図](templates/site.md) ・ [キーワード自動予約の配布版](https://github.com/yhcfu/konomitv-keyword-patch/releases/tag/v0.14.1-keyword.1)
 
 ## Codex に渡す文
 
@@ -18,6 +18,6 @@
 
 ## 持ち出し方
 
-GitHub の各章が手順書の原本。持ち出し用の `Playbook.html` は同じ内容を 1 ページにまとめたもの。インストールにはネット接続が必要。
+GitHub の各章が手順書の原本。持ち出し用の `Playbook.html` は同じ内容を 1 ページにまとめたもの。[02 の配布物](docs/02-versions.md) は別に用意する。インストールにはネット接続が必要。
 
 台帳と本人用メモは `templates/` から `local/` にコピーして記入する。中断後は台帳の「次にやること」から再開する。端末情報、実設定、招待、録画、ログは Git に入れない。友人の PC には自分の GitHub 認証情報を残さない。
