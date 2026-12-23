@@ -1,40 +1,10 @@
-# 06 ｜ 録画を止めずに原因を絞る
+# 06 ｜ 録画や視聴が止まったら
 
-[作業順](../README.md) ・ [試験表](05-check.md) ・ [所有者の手元メモ](../templates/owner.md)
+[作業順](../README.md) ・ [試験表](05-check.md) ・ [本人用メモ](../templates/owner.md)
 
-**最初に、録画中か、次の予約は何時かを確認する。** 視聴側だけの障害で録画を止めない。再起動の前に発生時刻、端末、局の別名、ライブか録画か、直前の変更、最後に動いた時刻を残す。直したい層を一つ選び、変更後は同じ条件で再現を試す。
+**録画中は再起動しない。** EpgTimer の録画状況と次の予約を見て、発生時刻と直前の変更を控える。変更は 1 つずつ行い、右端の ID で再試験する。
 
-## まず 3 か所で比べる
-
-| 録画 PC | 所有者のスマホ | 支援端末 | 最初に調べる場所 |
-|---|---|---|---|
-| EDCB 単体でも失敗 | 問わない | 問わない | 配線、給電、ドライバー、正規の受信条件、EPG、録画先 |
-| EDCB 成功、KonomiTV 失敗 | 失敗 | 失敗 | 制御用パイプ、SrvPipe、GPU、サービスログ |
-| KonomiTV 成功 | 失敗 | 失敗 | HTTPS 名、PC の Tailscale、受信規則、上り |
-| 成功 | 成功 | 失敗 | 共有の受諾者、双方のポリシー、送信元と宛先 IP、鍵期限 |
-| 成功 | 失敗 | 成功 | 本人の VPN・ブラウザー・通信量制限・端末更新 |
-
-## 録画 PC で読む
-
-Windows PowerShell で実行。管理者権限なしで読めない項目は本人が確認する。ログは PC 内で読む。外に渡す場合はエラーの種類と時刻だけに絞る。
-
-```powershell
-Get-Date
-Get-CimInstance Win32_Service | Where-Object { $_.DisplayName -match 'EpgTimer|KonomiTV|Tailscale' } |
-    Select-Object Name, State, StartMode, ExitCode
-Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'USB\VID_0511&PID_074A*' } |
-    Select-Object Status, Class, FriendlyName
-Get-Volume | Select-Object DriveLetter, HealthStatus, SizeRemaining, Size
-Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'; StartTime=(Get-Date).AddHours(-12)} -MaxEvents 30 |
-    Select-Object TimeCreated, Id, LevelDisplayName
-Get-Content -LiteralPath 'C:\DTV\KonomiTV\server\logs\KonomiTV-Server.log' -Tail 80
-tailscale status
-tailscale netcheck
-```
-
-例のパスは実際の設置先に置き換える。イベントがない場合は指定時間に該当記録がないという意味。EDCB は **録画済み一覧**、該当 TS に対応する `.err` と `.program.txt` があれば併せて見る。Drop は欠落の手掛かり、Scramble はスクランブルされたパケットの数。対象サービス以外も含む集計は区別する。
-
-## 症状別の手順
+## 症状から探す
 
 | 症状 | 試す順番 | 戻って確認 |
 |---|---|---|
@@ -56,6 +26,26 @@ tailscale netcheck
 | 携帯回線で途切れる | 録画 PC を有線化 → 上り確認 → 低遅延 OFF → 画質を下げる → 直結か中継かを確認。再生と録画で症状を分ける | N1 |
 | 支援者だけ突然入れない | 別端末への機種変更、再認証、共有の失効、受け手に見える IPv4、Windows の送信元制限、更新後の規則を確認 | N3 |
 
+## 録画 PC の診断
+
+EDCB の **録画済み一覧** と該当 TS の `.err` を見る。Drop はパケットの欠落、Scramble はスクランブルされたパケットの数。全サービスの集計と視聴対象の値を分けて読む。
+
+サービス名とログの場所は実機に合わせる。ログは PC 内で読み、支援者にはエラーの種類、時刻、空き容量、Drop の増分を伝える。
+
+```powershell
+Get-Date
+Get-CimInstance Win32_Service | Where-Object { $_.DisplayName -match 'EpgTimer|KonomiTV|Tailscale' } |
+    Select-Object Name, State, StartMode, ExitCode
+Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'USB\VID_0511&PID_074A*' } |
+    Select-Object Status, Class, FriendlyName
+Get-Volume | Select-Object DriveLetter, HealthStatus, SizeRemaining, Size
+Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'; StartTime=(Get-Date).AddHours(-12)} -MaxEvents 30 |
+    Select-Object TimeCreated, Id, LevelDisplayName
+Get-Content -LiteralPath 'C:\DTV\KonomiTV\server\logs\KonomiTV-Server.log' -Tail 80
+tailscale status
+tailscale netcheck
+```
+
 ### EDCB の制御だけを切り分ける
 
 `tcp://edcb-namedpipe/` が失敗したら同じ Windows 上か、EpgTimerSrv が稼働中か、実行主体と権限を確認する。サービスの起動に失敗していれば先に直す。**SrvPipe はライブ用**で、制御用パイプの代わりにはならない。
@@ -68,21 +58,19 @@ tailscale netcheck
 
 ## 更新前に退避する
 
-1. 最終正常版、現在の予約・自動予約の件数、次の予約、録画先、Windows の受信規則、Tailscale の許可範囲を控える。新しい予約を入れない時間を決める。
-2. 録画・番組表取得・再生がないことを確認する。所有者と停止時間を合わせる。KonomiTV、EpgTimer 画面、EpgTimer Service の順で止める。起動中のデータベースを単体でコピーしない。
-3. 所有者が管理する別媒体に、EDCB の本体・ini・BonDriver・実際の設定フォルダー全体、KonomiTV の `config.yaml` と `server\data` 全体、使用版の配布物を退避する。録画 TS の保全は別に扱う。個人情報、アカウントやログを含むので Git に置かない。
-4. 別の場所へ読み戻してファイル数とハッシュを比較する。例は `Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\DTV\KonomiTV\config.yaml'`。コピー側でも同じ操作をする。バックアップの保存先と実施日だけ台帳に残す。
-5. 変更は一度に一つ。EDCB、KonomiTV の順に戻し、サービスの実行パスと権限、受信規則、予約一覧、R2・K1・N1・N2・N3・B1 を確認する。[KonomiTV 更新時の注意](https://github.com/tsukumijima/KonomiTV/releases/tag/v0.14.1) も対象版ごとに読む。
+1. 現在の版、予約と自動予約の件数、次の予約、保存先、受信規則、Tailscale の許可範囲を控える。退避中は新規予約を休む。
+2. 録画・番組表取得・再生が終わり、本人と決めた停止時間になったら KonomiTV、EpgTimer 画面、EpgTimer Service の順に止める。
+3. 本人の別媒体に EDCB 一式（ini、BonDriver、実際の設定フォルダーを含む）、KonomiTV の `config.yaml` と `server\data` 全体、使用版の配布物をコピーする。録画ファイルのバックアップは別に取る。
+4. 別フォルダーに読み戻し、ファイル数とハッシュを元と比較する。例は `Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\DTV\KonomiTV\config.yaml'`。退避先と日付を記す。
+5. [更新時の注意](https://github.com/tsukumijima/KonomiTV/releases/tag/v0.14.1) を読み、変更後は EDCB、KonomiTV の順に起動する。予約の件数を照合し、R2・K1・N1〜N3・B1 を試す。
 
-## 戻すときの順番
+## 失敗したら戻す
 
-- 共有に問題があれば [支援端末を失効](04-remote.md) させる。宅内の録画は動かしたままにする。広い許可へ戻して復旧扱いにしない。
-- アプリに問題があれば更新後の新しい予約と設定も保全する。停止可能な時間に対象だけ止め、正常版と同時点の設定・データを組で復旧する。差分の予約を本人と照合する。データ形式が変わった場合は古い実行ファイルを新しいデータに直結しない。
-- ドライバー交換後の問題なら、対象デバイスに限って以前の版に戻す。BonDriver の対応も戻す。今回追加した証明書を外す場合は、他の利用がないことと指紋を確認し、本人と合意してから配布元の解除手順に従う。既存証明書は消さない。
-- 予定時刻までに戻らなければ試行を止める。元の TV 配線を復旧し、次に録れない可能性がある予約を本人に伝える。最後の正常状態と再開する試験 ID を残す。
+- **共有**　[支援端末の許可を解除](04-remote.md) し、録画は続ける。
+- **アプリ**　更新後に追加された予約を控える。正常版と同時点の設定・データを一緒に戻し、追加予約を本人と照合する。
+- **ドライバー**　対象機器と BonDriver を以前の組み合わせに戻す。証明書は今回追加したものに限り、指紋、他の利用の有無、本人の同意を確認して配布元の手順で外す。
+- **作業時間切れ**　元の TV 配線に戻し、録れない可能性がある予約を本人に伝える。台帳に再開する試験 ID を残す。
 
-## 平常時
+## 週に 1 回
 
-- 毎週、予約の重複と失敗、EPG の先の日付、録画ディスクの健康状態と残日数を確認する。残日数は「空きから確保したい余裕を引いた値 ÷ 直近の 1 日平均使用量」。実績がなければ未算出とする。
-- 更新や端末交換の前後に、タイマー、ドライバー、ファイアウォール、支援端末、鍵の期限を点検する。新しい端末を通すときは古い許可を残さない。
-- 空きが足りない場合は所有者が残す録画を選ぶ。診断中に TS、予約、設定を一括削除しない。
+録画失敗と重複、翌日の番組表、録画先の空きを見る。残り日数は「空き GB から予備分を引いた値 ÷ 直近の 1 日平均録画 GB」。本人と決めた日数を下回ったら保存する録画を一緒に選ぶ。
